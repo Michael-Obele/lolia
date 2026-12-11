@@ -1,14 +1,19 @@
 <script lang="ts">
 	import { elements } from '#lib/data/elements.generated.ts';
+	import type { ElementCategory } from '#lib/data/types.ts';
 	import { markOrigin } from '#lib/motion/flip.ts';
 	import { motionOk } from '#lib/motion/reduced.ts';
 	import ScrollArea from '#lib/components/ui/scroll-area/scroll-area.svelte';
 	import Cell from './Cell.svelte';
+	import GapTile from './GapTile.svelte';
 	import Legend from './Legend.svelte';
 	import Rail from './Rail.svelte';
 	import { buildModel, move, navKeys, type NavKey } from './model.ts';
 
-	let { intro = false }: { intro?: boolean } = $props();
+	let {
+		intro = false,
+		selected
+	}: { intro?: boolean; selected?: string } = $props();
 
 	const model = buildModel(elements);
 
@@ -60,13 +65,35 @@
 		row: number;
 	} | null>(null);
 	let table: HTMLDivElement | undefined = $state();
+	let hoverSymbol = $state<string | null>(null);
+	let focusedSymbol = $state<string | null>(null);
+	let filterCategory = $state<ElementCategory | null>(null);
+
+	// The featured tile follows the pointer first, then keyboard focus, then
+	// the caller-selected element, and rests on iron before any interaction.
+	// The roving cursor starts on hydrogen, so it cannot supply that rest
+	// state: focus is tracked separately the first time it lands.
+	const featuredSymbol = $derived(hoverSymbol ?? focusedSymbol ?? selected ?? 'Fe');
+	const featuredElement = $derived(
+		elements.find((element) => element.symbol === featuredSymbol) ??
+			elements.find((element) => element.symbol === 'Fe') ??
+			elements[0]
+	);
 
 	// Tracks come from the data, not from a literal 18 or a literal 10. The column
 	// floor is the design's 44 px minimum cell width expressed in em, so it scales
 	// with text zoom: at 200 percent the tracks double and the table pans, instead
 	// of a 1fr track squeezing the symbol into the padding.
 	const columnTemplate = `auto repeat(${model.columnCount}, minmax(2.75em, 1fr))`;
-	const rowTemplate = `auto repeat(${model.rowCount}, auto)`;
+	// Element and series rows stretch to fill a bounded stage; the gap row
+	// (the series caption band) stays auto so the caption keeps its height.
+	// On a backdrop the stage is indefinite, so tracks fall back to the floor.
+	const rowTemplate =
+		'auto ' +
+		Array.from({ length: model.rowCount }, (_, i) => {
+			const y = i + 1;
+			return model.gapRows.includes(y) ? 'auto' : 'minmax(2.75rem, 1fr)';
+		}).join(' ');
 
 	function focusCell(symbol: string) {
 		table
@@ -82,6 +109,7 @@
 			"a[data-symbol]",
 		);
 		if (!cell) return;
+		if (cell.dataset.symbol) hoverSymbol = cell.dataset.symbol;
 		const group = cell.dataset.group ? Number(cell.dataset.group) : null;
 		const period = cell.dataset.period ? Number(cell.dataset.period) : null;
 		const row = Number(cell.dataset.row);
@@ -91,6 +119,7 @@
 
 	function onPointerLeave() {
 		hover = null;
+		hoverSymbol = null;
 	}
 
 	// The ghost's origin is measured here, on the press, while the cell is still
@@ -110,7 +139,10 @@
 		const cell = (event.target as HTMLElement).closest<HTMLElement>(
 			"a[data-symbol]",
 		);
-		if (cell?.dataset.symbol) cursor = cell.dataset.symbol;
+		if (cell?.dataset.symbol) {
+			cursor = cell.dataset.symbol;
+			focusedSymbol = cell.dataset.symbol;
+		}
 	}
 
 	function onKeydown(event: KeyboardEvent) {
@@ -130,7 +162,12 @@
 	}
 </script>
 
-<ScrollArea orientation="horizontal" class="mx-auto w-full max-w-[100rem] min-w-0">
+<div class="flex min-h-0 flex-1 flex-col">
+<ScrollArea
+	orientation="horizontal"
+	class="mx-auto w-full max-w-[100rem] min-w-0 flex-1 min-h-0"
+	viewportClass="h-full table-viewport"
+>
 	<div
 		class="table"
 		bind:this={table}
@@ -181,6 +218,9 @@
 						>
 							<Cell
 								{element}
+								selected={element.symbol === selected}
+								dimmed={filterCategory !== null &&
+									element.category !== filterCategory}
 								tabindex={element.symbol === cursor ? 0 : -1}
 							/>
 						</div>
@@ -188,25 +228,40 @@
 				</div>
 			{/each}
 		</div>
+
+		{#if intro}
+			<GapTile element={featuredElement} />
+		{/if}
 	</div>
 </ScrollArea>
 
-<Legend categories={model.categories} />
+<Legend
+	categories={model.categories}
+	interactive={intro}
+	onFilter={(category) => (filterCategory = category)}
+/>
+</div>
 
 <style>
+	/* bits wraps viewport children in an inner div, so pin it to full height for the table percentage to resolve. */
+	:global(.table-viewport > div) { height: 100%; }
+
 	/* One grid for rails and cells together. The rows are auto-sized by the cells
 	   and the empty series band, so a rail placed at `grid-row: y + 1` lands on
 	   the row it names without anybody measuring anything. */
 	.table {
 		display: grid;
+		/* Stretch into a bounded stage (home fills the viewport); on a
+		   backdrop the stage height is indefinite and tracks take their floor. */
+		block-size: 100%;
 		gap: 0.25rem;
 		/* The columns have an em floor, so below a certain width they outgrow the
 		   viewport by design: the pan surface scrolls instead of squeezing the
 		   symbol. The inline padding is the room the focus ring needs at the
 		   scrolled edge. */
 		padding-inline: 0.125rem;
-		/* The cells ask this element how wide they are, so the name can stand down
-		   instead of being cut off mid-word. */
+		/* The cells ask this element how wide they are; the name stand-down
+		   itself is a viewport rule in the cell now, not a container one. */
 		container-type: inline-size;
 	}
 
@@ -323,5 +378,26 @@
 	   still change — they just change instantly instead of easing. */
 	.table[data-motion='off'] :global(a[data-symbol]) {
 		transition: none;
+	}
+
+	/* The legend filter outranks the rail dim and the high-contrast rule
+	   above: filtering is a stated choice, not a hover affordance. */
+	@media (hover: hover) {
+		.table .cells:hover :global(a[data-symbol].dimmed),
+		.table .cells:has(:global(a:hover)) .row:has(:global(a:hover)) :global(a[data-symbol].dimmed) {
+			opacity: 0.25;
+		}
+	}
+
+	@media (prefers-contrast: more) {
+		.table .cells :global(a[data-symbol].dimmed) {
+			opacity: 0.25;
+		}
+	}
+
+	@media print {
+		.table {
+			block-size: auto;
+		}
 	}
 </style>

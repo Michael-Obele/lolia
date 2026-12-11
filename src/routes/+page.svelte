@@ -8,7 +8,7 @@
 	const missing = $derived(page.url.searchParams.has('missing'));
 </script>
 
-<main class="min-h-dvh bg-bg px-4 py-6 text-ink sm:px-6">
+<main class="flex h-dvh flex-col overflow-y-auto bg-bg px-4 py-6 text-ink sm:px-6">
 	<AppHeader />
 
 	{#if missing}
@@ -17,7 +17,9 @@
 
 	<!-- The introduction belongs to this page: the grid on `/element/Xx` is a
 	     backdrop for the panel and must not replay it on every selection. -->
-	<Grid intro />
+	<div class="flex min-h-0 flex-1 flex-col">
+		<Grid intro />
+	</div>
 </main>
 
 <style>

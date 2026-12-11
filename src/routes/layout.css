@@ -1,4 +1,10 @@
 @import 'tailwindcss';
+@import '@fontsource/archivo/600.css';
+@import '@fontsource/archivo/700.css';
+@import '@fontsource/newsreader/400.css';
+@import '@fontsource/newsreader/600.css';
+@import '@fontsource/jetbrains-mono/400.css';
+@import '@fontsource/jetbrains-mono/600.css';
 
 /*
  * Raw tokens. Light is the `:root` default, `.dark` overrides it, and the class
@@ -188,11 +194,12 @@
 		display: none !important;
 	}
 
-	/* 11pt root scales every rem at once — the 3.25rem cell floor, the 0.25rem
-	   gaps, the 2.75rem rails — and lands the grid inside the 273mm by 186mm the
-	   page leaves after its 12mm margins (measured: 264mm by 143mm). */
+	/* 9.5pt root scales every rem at once — the cell floor, the gaps, the
+	   rails — so the natural-height grid (see the chain rules below) lands
+	   inside the 273mm by 186mm the page leaves after its 12mm margins,
+	   legend included, on one landscape sheet. */
 	html {
-		font-size: 11pt;
+		font-size: 9.5pt;
 		/* Category hues are data, not decoration, so their tints must reach paper. */
 		-webkit-print-color-adjust: exact;
 		print-color-adjust: exact;
@@ -205,6 +212,8 @@
 	main {
 		min-block-size: 0;
 		padding: 0;
+		height: auto !important;
+		overflow: visible !important;
 	}
 
 	/* On screen the table pans, because its columns have an em floor. Paper has
@@ -212,6 +221,44 @@
 	   out of view would print as a clipped edge instead of an obvious overflow. */
 	.table {
 		overflow: visible !important;
+		height: auto !important;
+		block-size: auto !important;
+	}
+
+	/* Natural height on paper. On screen the table is sized by a chain built
+	   against the viewport: a viewport-height main, min-height-zero flex
+	   wrappers, and a bounded scroll area whose viewport and content div are
+	   pinned to full height so the stretch rows resolve. Paper has no
+	   viewport to fill and nothing to pan, so every link in that chain goes
+	   auto and visible here and the grid takes the height its rows ask for
+	   instead of being clipped or stretched against the wrong box. */
+	.scroll-area,
+	[data-scroll-area-viewport],
+	[data-scroll-area-content] {
+		height: auto !important;
+		max-height: none !important;
+		overflow: visible !important;
+	}
+
+	.table-viewport > div {
+		height: auto !important;
+	}
+
+	/* The pan bar exists to drag a wider-than-screen table. Paper cannot
+	   drag it, and left standing it prints as a bar struck through the
+	   bottom row of cells. */
+	[data-scroll-area-root] .bar {
+		display: none !important;
+	}
+
+	/* The entrance plays under a fill that starts at opacity zero, and a
+	   print snapshot catches the cells at that first frame: on paper every
+	   cell would land invisible. Paper has no entrance, so cells print at
+	   rest, at full strength, whatever the pointer or filter last said on
+	   screen. */
+	.cells a[data-symbol] {
+		animation: none !important;
+		opacity: 1 !important;
 	}
 
 	/* No cell can hold focus in a print job, and a ring on paper reads as a

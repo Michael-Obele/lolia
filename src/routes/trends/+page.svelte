@@ -96,7 +96,7 @@
 <style>
 	.trends-heading {
 		font-family: var(--font-display);
-		font-size: var(--text-lg);
+		font-size: var(--text-3xl);
 		font-weight: 600;
 		line-height: 1.2;
 	}
@@ -140,7 +140,8 @@
 	   never colour alone that says which one is showing. */
 	.option[aria-pressed='true'] {
 		border-color: var(--ink);
-		color: var(--ink);
+		background: var(--ink);
+		color: var(--bg);
 		font-weight: 600;
 	}
 
@@ -152,7 +153,8 @@
 	.frame {
 		border: 1px solid var(--line);
 		border-radius: var(--radius);
-		padding: 0.5rem;
+		background: var(--surface-raised);
+		padding: 1rem;
 	}
 
 	/* Honest, and deliberately not a skeleton: there is nothing to sketch yet. */

@@ -313,8 +313,9 @@
 		color: var(--ink-faint);
 	}
 
-	/* A sticky header row, and the category hue as a border rather than a fill:
-	   the hue is data, and a fill would read as a state. */
+	/* A sticky header row at the rest tint percentage, so each column reads as
+	   coloured from the top row down, with the hue at full strength as the
+	   border above it. */
 	.element {
 		position: sticky;
 		inset-block-start: 0;
@@ -323,7 +324,7 @@
 		padding: 0.5rem 0.75rem;
 		border-block-start: 2px solid var(--hue);
 		border-block-end: 1px solid var(--line);
-		background: var(--bg);
+		background: color-mix(in oklab, var(--hue) 12%, var(--surface));
 		text-align: start;
 		vertical-align: bottom;
 	}

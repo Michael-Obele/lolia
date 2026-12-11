@@ -220,10 +220,11 @@
 		background: var(--cat);
 	}
 
-	/* An open row keeps the surface while it is open, so its detail reads as the
-	   same block rather than as a panel that happens to sit under it. */
+	/* An open row takes the rest tint (12%, the gate-cleared cell percentage)
+	   while it is open, so its detail reads as the same block rather than as a
+	   panel that happens to sit under it. */
 	.item.open {
-		background: var(--surface);
+		background-color: color-mix(in oklab, var(--cat) 12%, transparent);
 	}
 
 	.item.open .entry::before {
@@ -252,7 +253,7 @@
 	/* Pointer only, so a hover state cannot stick to a touch screen. */
 	@media (hover: hover) {
 		.entry:hover {
-			background: var(--surface);
+			background-color: color-mix(in oklab, var(--cat) 22%, transparent);
 		}
 
 		.entry:hover::before {
@@ -279,6 +280,10 @@
 
 	.symbol {
 		min-inline-size: 2ch;
+		padding: 0.25rem 0.5rem;
+		border: 1px solid color-mix(in oklab, var(--cat) 40%, transparent);
+		border-radius: var(--radius);
+		background: color-mix(in oklab, var(--cat) 12%, var(--surface));
 		font-family: var(--font-display);
 		font-size: var(--text-base);
 		font-weight: 600;

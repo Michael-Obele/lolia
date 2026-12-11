@@ -10,7 +10,7 @@
 	import { initAndroidBack } from '#lib/platform/android.ts';
 	import { initPalette, paletteBody } from '#lib/search/palette.svelte.ts';
 	import Tray from '#lib/components/compare/Tray.svelte';
-	import favicon from '#lib/assets/favicon.svg';
+	import brandMark from '../../assets/brand/icon.svg';
 	import type { LayoutProps } from './$types';
 
 	// Once for the app, not once per surface. Idempotent, and a no-op off a native
@@ -47,7 +47,7 @@
 
 <svelte:head>
 	<title>{title}</title>
-	<link rel="icon" href={favicon} />
+	<link rel="icon" href={brandMark} />
 </svelte:head>
 
 {@render children()}

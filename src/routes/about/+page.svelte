@@ -78,6 +78,16 @@
 		color: var(--ink-dim);
 	}
 
+	h3::before {
+		content: '';
+		display: inline-block;
+		inline-size: 1.5rem;
+		block-size: 2px;
+		background: var(--cat-transition);
+		margin-inline-end: 0.5rem;
+		vertical-align: middle;
+	}
+
 	.lede {
 		margin-block: 0.5rem 1.5rem;
 		font-family: var(--font-prose);

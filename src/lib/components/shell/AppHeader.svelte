@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { page } from '$app/state';
+	import brandMark from '../../../../assets/brand/icon.svg';
 	import SettingsDialog from '#lib/components/settings/SettingsDialog.svelte';
 	import { elements } from '#lib/data/elements.generated.ts';
 	import { openPalette } from '#lib/search/palette.svelte.ts';
@@ -14,18 +15,21 @@
 		{ href: '/compare', label: 'Compare' }
 	];
 
-	const here = $derived(page.url.pathname);
+	const here = $derived(page.url.pathname.startsWith('/element/') ? '/' : page.url.pathname);
+
+	const isMac = /Mac|iPhone|iPad/.test(navigator.platform);
 </script>
 
 <!-- Stacked on a phone and one line from 640px up: as a wrapping flex row the
      two groups shrink into each other instead, which put the count under the
      title and the settings trigger under the switch. -->
 <header
-	class="app-header mx-auto mb-6 flex max-w-272 flex-col items-start gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between"
+	class="app-header mx-auto mb-4 flex w-full max-w-[100rem] flex-col items-start gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between"
 >
-	<div class="flex flex-wrap items-baseline gap-3">
-		<h1 class="font-display text-2xl font-bold tracking-tight">Lolia</h1>
-		<p class="font-data text-xs text-ink-dim">{elements.length} elements</p>
+	<div class="flex flex-wrap items-center gap-3">
+		<img src={brandMark} alt="" class="block h-8 w-8 rounded object-contain" width="32" height="32" />
+		<h1 class="font-display text-xl font-bold tracking-tight">Lolia</h1>
+		<span class="count-chip">{elements.length} elements</span>
 	</div>
 
 	<!-- Screen-only: a printed sheet has nothing to press. `layout.css` hides
@@ -49,11 +53,12 @@
 		     because it also has to work on the routes that have no header. -->
 		<button
 			type="button"
-			class="view"
+			class="view search"
 			aria-keyshortcuts="Meta+K Control+K"
 			onclick={openPalette}
 		>
 			Search
+			<kbd class="kbd">{isMac ? '⌘K' : 'Ctrl K'}</kbd>
 		</button>
 
 		<SettingsDialog />
@@ -61,13 +66,28 @@
 </header>
 
 <style>
+	.count-chip {
+		padding: 0.125rem 0.5rem;
+		border: 1px solid var(--line);
+		border-radius: 999px;
+		font-family: var(--font-data);
+		font-size: var(--text-xs);
+		color: var(--ink-dim);
+	}
+
+	/* The segmented track: one raised surface carrying every view, the current
+	   segment filled with ink. The links inside stay transparent. */
 	.switch {
 		display: flex;
 		flex-basis: 100%;
 		/* At 200 percent text zoom three labels are wider than a phone; wrapping
 		   them keeps the document from scrolling sideways. */
 		flex-wrap: wrap;
-		gap: 0.25rem;
+		gap: 2px;
+		padding: 2px;
+		background: var(--surface);
+		border: 1px solid var(--line);
+		border-radius: var(--radius);
 	}
 
 	@media (min-width: 640px) {
@@ -76,27 +96,47 @@
 		}
 	}
 
-	/* 2.75rem is the same 44 px touch target the settings trigger uses. */
 	.view {
 		display: inline-flex;
 		align-items: center;
 		min-block-size: 2.75rem;
 		padding-inline: 0.75rem;
-		border: 1px solid var(--line);
-		border-radius: var(--radius);
+		border-radius: calc(var(--radius) - 2px);
+		background: transparent;
+		font-family: inherit;
 		font-size: var(--text-sm);
 		color: var(--ink-dim);
 		text-decoration: none;
 	}
 
-	/* Bolder ink plus a stated border: the current view is not colour-only. */
 	.view.current {
-		border-color: var(--ink);
-		color: var(--ink);
+		background: var(--ink);
+		color: var(--bg);
+		font-weight: 600;
 	}
 
 	.view:focus-visible {
 		outline: 2px solid var(--ink);
 		outline-offset: 2px;
+	}
+
+	/* The search trigger shares the switch height and carries its own field
+	   edge, so it reads as a search box that happens to be a button. */
+	.search {
+		gap: 0.5rem;
+		border: 1px solid var(--line);
+		border-radius: var(--radius);
+		background: var(--surface);
+		cursor: pointer;
+	}
+
+	.kbd {
+		padding-inline: 0.375rem;
+		border: 1px solid var(--line);
+		border-radius: 999px;
+		font-family: var(--font-data);
+		font-size: var(--text-xs);
+		line-height: 1.4;
+		color: var(--ink-dim);
 	}
 </style>

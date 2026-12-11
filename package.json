@@ -41,6 +41,9 @@
 		"@capacitor/android": "^8.6.0",
 		"@capacitor/core": "^8.6.0",
 		"@capacitor/haptics": "^8.0.2",
+		"@fontsource/archivo": "^5.3.1",
+		"@fontsource/jetbrains-mono": "^5.3.1",
+		"@fontsource/newsreader": "^5.3.1",
 		"bits-ui": "^2.20.3",
 		"layerchart": "^2.9.2",
 		"svelte-idb": "^0.1.6"

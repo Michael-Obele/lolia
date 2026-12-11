@@ -157,6 +157,7 @@
 	class="panel"
 	class:shown
 	data-enter={enter}
+	style:--cat={categoryVar(element.category)}
 	aria-label="{element.name}, symbol {element.symbol}"
 >
 	<header class="head" bind:this={header}>
@@ -358,6 +359,11 @@
 		align-items: flex-start;
 		gap: 0.5rem 0.75rem;
 		padding: 0.25rem 1rem 0.75rem;
+		background: linear-gradient(
+			to bottom,
+			color-mix(in oklab, var(--cat) 38%, var(--surface-raised)),
+			var(--surface-raised) 55%
+		);
 		border-block-end: 1px solid var(--line);
 	}
 
@@ -378,9 +384,10 @@
 
 	.symbol {
 		font-family: var(--font-display);
-		font-size: var(--text-2xl);
+		font-size: var(--text-3xl);
 		font-weight: 700;
 		line-height: 1;
+		color: color-mix(in oklab, var(--cat) 60%, var(--ink));
 	}
 
 	.titles {
@@ -390,20 +397,25 @@
 
 	.name {
 		font-family: var(--font-display);
-		font-size: var(--text-xl);
+		font-size: var(--text-2xl);
 		font-weight: 600;
 		line-height: 1.1;
 		overflow-wrap: break-word;
 	}
 
 	.name:focus-visible {
-		outline: 2px solid var(--ink);
+		outline: 2px solid var(--cat);
 		outline-offset: 2px;
 	}
 
 	.category {
-		font-size: var(--text-sm);
-		color: var(--ink-dim);
+		display: inline-block;
+		padding: 0.125rem 0.5rem;
+		border-radius: 999px;
+		background: color-mix(in oklab, var(--cat) 38%, var(--surface));
+		color: var(--ink);
+		font-size: var(--text-xs);
+		font-weight: 600;
 	}
 
 	.close {
@@ -515,6 +527,16 @@
 		text-transform: uppercase;
 		color: var(--ink-dim);
 		margin-block-end: 0.375rem;
+	}
+
+	.legend::before {
+		content: '';
+		display: inline-block;
+		inline-size: 1.5rem;
+		block-size: 2px;
+		background: var(--cat);
+		margin-inline-end: 0.5rem;
+		vertical-align: middle;
 	}
 
 	.summary {
