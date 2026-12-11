@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.11](https://github.com/Michael-Obele/lolia/compare/v0.1.10...v0.1.11) (2026-12-11)
+
+
+### Features
+
+* **ui:** make the table look like its claim ([71e87c6](https://github.com/Michael-Obele/lolia/commit/71e87c62fcfea51980ce84002128ad47b661d77e))
+
 ## [0.1.10](https://github.com/Michael-Obele/lolia/compare/v0.1.9...v0.1.10) (2026-11-16)
 
 
